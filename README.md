@@ -7,6 +7,7 @@ PersonalCoder 是一个基于小型代码大模型和 QLoRA 的个性化算法�
 安装核心依赖后，运行：
 
 ```bash
+source .venv/bin/activate
 python scripts/check_env.py
 ```
 
