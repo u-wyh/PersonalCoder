@@ -2,11 +2,23 @@
 
 PersonalCoder 是一个基于小型代码大模型和 QLoRA 的个性化算法代码生成模型，目标是学习个人 C++ 竞赛代码风格和算法实现习惯。
 
+## 项目导航
+
+| 位置 | 内容 |
+| --- | --- |
+| [configs/](configs/) | 模型与 QLoRA 训练配置 |
+| [scripts/](scripts/) | 环境检查、数据准备、训练和评测入口 |
+| [instruction_sft/](instruction_sft/) | 指令微调的数据组织与题面说明 |
+| [benchmark/](benchmark/) | 代码风格评测资料 |
+
+演示可以从已有本地模型开始，先执行环境检查，再运行单次推理。训练入口按显存与上下文长度分列在下面。
+
 ## 环境检查
 
 安装核心依赖后，运行：
 
 ```bash
+source .venv/bin/activate
 python scripts/check_env.py
 ```
 
