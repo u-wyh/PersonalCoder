@@ -5,22 +5,25 @@ from importlib.metadata import PackageNotFoundError, version
 import platform
 import sys
 
-import torch
-
-
 PACKAGES = ("transformers", "bitsandbytes", "peft", "datasets", "trl")
 
 
-def package_version(package: str) -> str:
+def package_version(package: str) -> str | None:
     """Return an installed package version without importing the package."""
     try:
         return version(package)
     except PackageNotFoundError:
-        return "not installed"
+        return None
 
 
 def main() -> int:
     print(f"Python: {platform.python_version()}")
+    try:
+        import torch
+    except (ImportError, OSError) as exc:
+        print(f"ERROR: Unable to load PyTorch: {exc}", file=sys.stderr)
+        return 1
+
     print(f"PyTorch: {torch.__version__}")
 
     cuda_available = torch.cuda.is_available()
@@ -37,8 +40,15 @@ def main() -> int:
         print("GPU: not available")
         print("GPU total memory: not available")
 
+    missing = []
     for package in PACKAGES:
-        print(f"{package}: {package_version(package)}")
+        installed = package_version(package)
+        print(f"{package}: {installed or 'not installed'}")
+        if installed is None:
+            missing.append(package)
+
+    if missing:
+        print(f"ERROR: Missing training dependencies: {', '.join(missing)}", file=sys.stderr)
 
     if not cuda_available:
         print(
@@ -46,9 +56,8 @@ def main() -> int:
             "a CUDA-capable GPU and a CUDA-enabled PyTorch installation.",
             file=sys.stderr,
         )
-        return 1
 
-    return 0
+    return 0 if cuda_available and not missing else 1
 
 
 if __name__ == "__main__":
